@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dragon Adventures - Bảng Tra Giá Rồng Hoàn Chỉnh</title>
+    <style>
+        :root {
+            --bg-color: #0f0f12;
+            --card-bg: #16161c;
+            --accent-color: #ffaa00;
+            --text-color: #ffffff;
+            --text-muted: #a0a0a5;
+            --border-color: #25252b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--accent-color);
+            margin-bottom: 5px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            background-color: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: 10px;
+            color: var(--text-color);
+            box-sizing: border-box;
+            margin-bottom: 30px;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 10px rgba(255, 170, 0, 0.2);
+        }
+
+        .category-section {
+            margin-bottom: 35px;
+        }
+
+        .category-title {
+            font-size: 1.25rem;
+            color: var(--accent-color);
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .dragon-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 15px;
+        }
+
+        .dragon-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .dragon-card:hover {
+            transform: translateY(-2px);
+            border-color: #44444a;
+            background-color: #1c1c24;
+        }
+
+        .dragon-name {
+            font-weight: 500;
+            font-size: 1.05rem;
+        }
+
+        .dragon-price {
+            font-size: 1.05rem;
+            color: #4cd137;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .no-results {
+            text-align: center;
+            color: var(--text-muted);
+            margin-top: 5px;
+            font-size: 1.1rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Dragon Adventures Price Checker</h1>
+    <div class="subtitle">Tìm kiếm giá nhanh các loại rồng (No Mutation / Random Colors)</div>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="Nhập tên rồng cần tìm... (Ví dụ: Cogi, Amaris, Eisendrache)">
+
+    <div id="resultsContainer"></div>
+    <div id="noResultsMessage" class="no-results">❌ Không tìm thấy chú rồng nào phù hợp!</div>
+</div>
+
+<script>
+    const dragonData = {
+        "World Dragons (NM & 1-2 Mut)": {
+            "Saurium": "1-3k", "Rocirus": "1-3k", "Cocovire": "1-3k", "Atarix": "1-3k",
+            "Suiikipon": "1-3k", "Howler": "1-3k", "Yaruakura": "1-3k", "Venu": "1-3k",
+            "Numine": "1-3k", "Amphyll": "1-3k", "Dexyn": "1-3k", "Alrenoth": "1-3k",
+            "Krekiz": "1-3k", "Neroxide": "1-3k", "Tuskaryn": "1-3k",
+            "Palus": "5-8k", "Sylva": "5-8k", "Enkylous": "5-8k", "Magmip": "5-8k",
+            "Venid": "5-8k", "Geliken": "5-8k", "Taraka": "5-8k", "Tigrilia": "5-8k",
+            "Agricos": "5-8k", "Khepera": "5-8k", "Bisonture": "5-8k", "Taihoa": "5-8k",
+            "Zeipera": "5-8k", "Rhyndoc": "5-8k",
+            "Bizaltidath": "10k", "Coralina": "10k", "Ferorex": "10k", "Glacegar": "10k",
+            "Dunvolth": "10k", "Onagajin": "10k", "Soukeyi": "10k", "Radidon": "10k",
+            "Mother dragon": "10k", "Chronocus": "10k", "Zinthros": "15k",
+            "Karukiri": "25k", "Mistrasune": "25k"
+        },
+        "Season Dragons (NM Value)": {
+            "HongLiang": "25k", "Makoura": "25k", "Ovicirus": "25-30k", "Woodluma": "25k",
+            "Iridesia": "25-30k", "Varana": "25-30k", "Yueshi": "25-75k", "Lum luenh": "25-30k",
+            "Viridik": "25-100k", "Tsukuizan": "75-100k", "Hoarusn": "75-100k", "Nor'gan": "75-100k",
+            "Phocaphan": "75-100k", "Stymelisk": "300-500k", "Torneidus": "500k", "Sunfloris": "500-700k",
+            "Thorkonyx": "500-800k", "Arielisces": "500k-1mil", "Wuonghou": "500k-1mil", "Fulong": "500k-1mil",
+            "Vulpiruth": "1mil", "Gyngefared": "1mil", "Cirquemaar": "1mil+", "Trametos": "1mil+",
+            "Gordigourd": "1mil+", "Malupentys": "1-1.5mil", "Fleurianthus": "1-2mil", "Pagulau": "1-2mil",
+            "Rozora": "1-2mil", "Calimaki": "1-2mil", "Eisendrache": "1-2mil", "Tempiritus": "1.5mil",
+            "Quasaldrus": "1.5mil", "Astraeisis": "1.5mil+", "Snowballista": "1.5-2mil", "Chrysaloom": "1.5-2mil",
+            "Amoonita": "2mil", "Fernifex": "2mil", "Pananisea": "2mil", "Diraixos": "2mil",
+            "Fueguin": "2-2.5mil", "Mosuraki": "2-3mil", "Harvitius": "2-3mil", "Carnealgon": "3mil",
+            "Aeroseys": "3mil", "Tenebis": "3mil+", "Phyllantis": "3-3.5mil", "Tronat": "3-4mil",
+            "Sentalius": "3-5mil", "Glaquacus": "3-8mil", "Voltstorm": "4-5mil", "Caunaris": "5-6mil",
+            "Amaris": "5-15mil", "Nakahii": "7-8mil", "Caelydris": "8mil+", "Alatura": "15-30mil",
+            "Veidreki": "500-800mil"
+        },
+        "Event Dragons (NM Value)": {
+            "Skelletor": "1k", "Paukiki": "1k", "Ayatrice": "5k", "Tarotta": "5-10k",
+            "Yulereinn": "5-25k", "Scrawie": "10k", "Fayrah": "10k", "Solarizon": "10k",
+            "Dysuva": "10k", "Skriff": "10k", "Hexalios": "10k", "Nadaler": "10k",
+            "Verscervus": "10-25k", "Falugeis": "15-40k", "Skyrix": "25k", "Robodon": "25k",
+            "Avefir": "25k", "Cybernid": "25k", "Goliatomb": "25k", "Desygual": "25k",
+            "Casirius": "25k", "Quahtona": "25k", "Paranox": "25k", "Cutiepatoo": "25k",
+            "Quetzaloctli": "25k", "Mechanoxide": "25-50k", "Volkumos": "25-75k", "Allpehourn": "25-75k",
+            "Firifeller": "25-75k", "Nightmare Paranox": "25-75k", "Mielebee": "25-100k", "Araneaix": "25-80k",
+            "Xerthos": "35-60k", "Hielochiim": "50-100k", "Catruca": "50-100k", "Aranga": "50-100k",
+            "Khorgeryn": "50-150k", "Cosmalisk": "75k", "Gaulyra": "75-100k", "Ancient Tosk": "75-100k",
+            "Yggdraten": "75-120k", "Gundrakken": "75-150k", "Roborus X": "100k", "Djaevelhest": "100k",
+            "Tosknir": "100-150k", "Vyreas": "100-200k", "Lunasol": "100-200k", "Ancient Aranga": "100-200k",
+            "Cryptillow": "100-200k", "Penguitus": "100-200k", "Dratheros": "100-300k", "Polairistel": "200-300k",
+            "Stratalix": "300k", "Motorouk": "300-400k", "Vulcoramor": "300-500k", "Ancient Skriff": "300-500k",
+            "Cynphion-Noire": "350k-1mil", "Mountain Dragon": "500k", "Tiãnma": "1-1.5mil"
+        },
+        "Quest Eggs (NM Value)": {
+            "Caudembris": "25-30k", "Aethereus": "25-100k", "Khalknirik": "25-100k",
+            "Goalica": "50-100k", "Verdrakor": "200-300k", "FeatherFang": "500k-1mil+"
+        },
+        "Guild Wars Dragons (NM Value)": {
+            "Moixaura": "11-12mil", "Constello": "12-13mil", "Guilmoros": "9-10mil", "Uheailes": "10-12mil",
+            "Xellatruce": "9mil", "Erydion": "11-14mil", "Terruak": "11-15mil", "Smokegian": "2-3mil",
+            "Balgunyur": "1.5-2mil", "Valkiero": "11mil"
+        },
+        "Robux Bundle Dragons (NM Value)": {
+            "Cogitergosyn (Cogi)": "4-5mil", "Paladianos": "700k-1mil", "Oroalas": "600-800k", "Ladonix": "500-800k",
+            "lumenigh": "4mil+", "Kikien": "3-4mil", "Ignicaris": "5mil", "Stellaris": "4mil",
+            "Bylendarach": "6mil", "Aurutentia": "1.5-3mil", "Seikarin": "4.5-5mil", "Lyria": "2-3mil",
+            "Silverstratus": "2-3mil", "Tlaclocun": "1.5-3mil", "Gyrocopter": "3-4mil", "Avarakuma": "6-8mil",
+            "Taligris": "3mil"
+        },
+        "Shadow Altar Dragons (NM Value)": {
+            "Noctorius": "25k", "kostragalu": "75-150k", "ortarouk": "300k+",
+            "corrupt chronocus": "300k+", "impiavolo": "300-700k"
+        },
+        "Accessory Egg Dragons (NM Value)": {
+            "Geotrix": "500k+", "lepilon": "900k-1mil"
+        },
+        "Daily Login Dragons (NM Value)": {
+            "Nyxavoid": "25k", "Syliru": "25k", "Atravanta": "25k"
+        }
+    };
+
+    function renderDragons(searchTerm = "") {
+        const container = document.getElementById("resultsContainer");
+        const noResults = document.getElementById("noResultsMessage");
+        container.innerHTML = "";
+        
+        let hasAnyResult = false;
+        const cleanSearch = searchTerm.toLowerCase().trim();
+
+        for (const [category, dragons] of Object.entries(dragonData)) {
+            const filteredDragons = Object.entries(dragons).filter(([name]) => 
+                name.toLowerCase().includes(cleanSearch)
+            );
+
+            if (filteredDragons.length > 0) {
+                hasAnyResult = true;
+                const section = document.createElement("div");
+                section.className = "category-section";
+                section.innerHTML = `<div class="category-title">${category}</div><div class="dragon-list"></div>`;
+                
+                filteredDragons.forEach(([name, price]) => {
+                    const card = document.createElement("div");
+                    card.className = "dragon-card";
+                    card.innerHTML = `
+                        <div class="dragon-name">${name}</div>
+                        <div class="dragon-price">${price}</div>
+                    `;
+                    section.querySelector(".dragon-list").appendChild(card);
+                });
+                container.appendChild(section);
+            }
+        }
+        noResults.style.display = hasAnyResult ? "none" : "block";
+    }
+
+    document.getElementById("searchInput").addEventListener("input", (e) => renderDragons(e.target.value));
+    renderDragons();
+</script>
+</body>
+</html>
